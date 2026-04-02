@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Material 3 Barcode Sheet Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --md-sys-color-primary: #6750a4;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #e9ddff;
+      --md-sys-color-on-primary-container: #22005d;
+      --md-sys-color-secondary-container: #e8def8;
+      --md-sys-color-surface: #fffbfe;
+      --md-sys-color-surface-container: #f3edf7;
+      --md-sys-color-surface-container-high: #ece6f0;
+      --md-sys-color-outline: #79747e;
+      --md-sys-color-outline-variant: #cac4d0;
+      --md-sys-color-on-surface: #1d1b20;
+      --md-sys-color-on-surface-variant: #49454f;
+      --md-sys-color-error: #b3261e;
+      --shadow-1: 0 1px 2px rgba(0, 0, 0, .08), 0 2px 6px rgba(0, 0, 0, .06);
+      --shadow-2: 0 8px 24px rgba(0, 0, 0, .10);
+      --radius-xs: 12px;
+      --radius-sm: 16px;
+      --radius-md: 24px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --a4-width-mm: 210;
+      --a4-height-mm: 297;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      font-family: 'Roboto Flex', system-ui, sans-serif;
+      background: var(--md-sys-color-surface-container);
+      color: var(--md-sys-color-on-surface);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: minmax(320px, 420px) 1fr;
+      gap: var(--space-6);
+      min-height: 100vh;
+      padding: var(--space-6);
+    }
+
+    .panel,
+    .canvas-shell {
+      background: var(--md-sys-color-surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-2);
+      border: 1px solid var(--md-sys-color-outline-variant);
+    }
+
+    .panel {
+      padding: var(--space-6);
+      position: sticky;
+      top: var(--space-6);
+      align-self: start;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--md-sys-color-primary);
+      font-weight: 700;
+      margin-bottom: var(--space-2);
+    }
+
+    h1 {
+      margin: 0 0 var(--space-2);
+      font-size: 28px;
+      line-height: 1.15;
+    }
+
+    .sub {
+      color: var(--md-sys-color-on-surface-variant);
+      margin: 0 0 var(--space-6);
+      font-size: 14px;
+    }
+
+    .field {
+      margin-bottom: var(--space-4);
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: var(--space-2);
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--md-sys-color-outline-variant);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      background: var(--md-sys-color-surface);
+      color: var(--md-sys-color-on-surface);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-3);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-top: var(--space-5);
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      min-height: 44px;
+      cursor: pointer;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      box-shadow: var(--shadow-1);
+    }
+
+    .btn-secondary {
+      background: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+    }
+
+    .btn-tonal {
+      background: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+    }
+
+    .note,
+    .status {
+      margin-top: var(--space-4);
+      padding: var(--space-4);
+      border-radius: var(--radius-sm);
+      background: var(--md-sys-color-surface-container);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      font-size: 13px;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .status.error {
+      color: var(--md-sys-color-error);
+      border-color: rgba(179, 38, 30, .35);
+      background: rgba(179, 38, 30, .08);
+    }
+
+    .canvas-shell {
+      padding: var(--space-6);
+      overflow: auto;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: var(--space-4);
+    }
+
+    .toolbar p {
+      margin: 0;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 14px;
+    }
+
+    .sheet-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    #sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: white;
+      color: #111;
+      position: relative;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .16);
+      display: grid;
+      gap: 0;
+      align-content: start;
+      justify-content: stretch;
+      overflow: hidden;
+    }
+
+    .barcode-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2mm;
+      border: 0.2mm solid rgba(0, 0, 0, .08);
+      overflow: hidden;
+      padding: 1.4mm 1.6mm;
+      break-inside: avoid;
+    }
+
+    .barcode-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .barcode-label {
+      font-size: 3.2mm;
+      line-height: 1.1;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      letter-spacing: .02em;
+    }
+
+    .hint-list {
+      margin: var(--space-4) 0 0;
+      padding-left: 18px;
+      color: var(--md-sys-color-on-surface-variant);
+      font-size: 13px;
+    }
+
+    .hint-list li+li {
+      margin-top: 8px;
+    }
+
+    @media (max-width: 1024px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .panel {
+        position: static;
+      }
+
+      .canvas-shell {
+        padding: var(--space-4);
+      }
+
+      .sheet-wrap {
+        justify-content: flex-start;
+        overflow: auto;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      html,
+      body {
+        background: white;
+      }
+
+      .panel,
+      .toolbar {
+        display: none !important;
+      }
+
+      .app,
+      .canvas-shell {
+        display: block;
+        padding: 0;
+        margin: 0;
+        box-shadow: none;
+        border: 0;
+      }
+
+      #sheet {
+        box-shadow: none;
+        width: 210mm;
+        min-height: 297mm;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <aside class="panel">
+      <div class="eyebrow">Material 3 tool</div>
+      <h1>Barcode sheet generator</h1>
+      <p class="sub">Create a full A4 page of thicker barcodes from an initial text and increment the last digits
+        automatically.</p>
+
+      <div class="field">
+        <label for="baseText">Initial text</label>
+        <input id="baseText" value="100 KNK-BS-000001" placeholder="Example: ITEM0001" />
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="count">How many barcodes</label>
+          <input id="count" type="number" min="1" max="500" value="90" />
+        </div>
+        <div class="field">
+          <label for="digits">Last digits to increment</label>
+          <input id="digits" type="number" min="1" max="12" value="6" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="columns">Columns</label>
+          <input id="columns" type="number" min="1" max="8" value="6" />
+        </div>
+        <div class="field">
+          <label for="format">Barcode format</label>
+          <select id="format">
+            <option value="CODE128">CODE128</option>
+            <option value="CODE39">CODE39</option>
+            <option value="EAN13">EAN13</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="barWidth">Line thickness</label>
+          <input id="barWidth" type="number" min="1" max="6" step="0.2" value="2.2" />
+        </div>
+        <div class="field">
+          <label for="barHeight">Bar height</label>
+          <input id="barHeight" type="number" min="20" max="120" step="1" value="120" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label for="fontSize">Label size</label>
+          <input id="fontSize" type="number" min="8" max="24" step="1" value="10" />
+        </div>
+        <div class="field">
+          <label for="cellPadding">Cell padding (mm)</label>
+          <input id="cellPadding" type="number" min="0" max="6" step="0.2" value="1.6" />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="generateBtn">Generate sheet</button>
+        <button class="btn btn-secondary" id="downloadBtn">Save A4 as PNG</button>
+        <button class="btn btn-tonal" id="printBtn">Print</button>
+      </div>
+
+      <div id="status" class="status">Ready. The sheet is set to A4 with zero print margins.</div>
+
+      <div class="note">
+        The generator keeps the prefix fixed and increments only the last numeric part. If the input ends with fewer
+        digits than selected, the full ending number is used.
+      </div>
+
+      <ul class="hint-list">
+        <li>Use CODE128 for mixed text and numbers.</li>
+        <li>Increase line thickness for better print robustness on low-quality printers.</li>
+        <li>Use the PNG download when you need a saved A4 image.</li>
+      </ul>
+    </aside>
+
+    <main class="canvas-shell">
+      <div class="toolbar">
+        <p id="sheetMeta">A4 preview</p>
+      </div>
+      <div class="sheet-wrap">
+        <section id="sheet" aria-label="Generated barcode sheet"></section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      baseText: $('baseText'), count: $('count'), digits: $('digits'), columns: $('columns'), format: $('format'),
+      barWidth: $('barWidth'), barHeight: $('barHeight'), fontSize: $('fontSize'), cellPadding: $('cellPadding'),
+      generateBtn: $('generateBtn'), downloadBtn: $('downloadBtn'), printBtn: $('printBtn'), sheet: $('sheet'), status: $('status'), sheetMeta: $('sheetMeta')
+    };
+
+    function setStatus(message, isError = false) {
+      els.status.textContent = message;
+      els.status.className = isError ? 'status error' : 'status';
+    }
+
+    function parseSeed(text, digits) {
+      const match = String(text).match(/(\d+)$/);
+      if (!match) return { prefix: String(text), start: 1, width: digits };
+      const suffix = match[1];
+      const take = Math.min(Number(digits), suffix.length);
+      const prefix = String(text).slice(0, -take);
+      const serial = suffix.slice(-take);
+      return { prefix, start: Number(serial), width: take };
+    }
+
+    function buildValues() {
+      const baseText = els.baseText.value.trim();
+      const count = Math.max(1, Math.min(500, Number(els.count.value) || 1));
+      const digits = Math.max(1, Math.min(12, Number(els.digits.value) || 1));
+      const format = els.format.value;
+      if (!baseText) throw new Error('Enter an initial text.');
+      const parsed = parseSeed(baseText, digits);
+      const out = [];
+      for (let i = 0; i < count; i += 1) {
+        let value;
+        if (format === 'EAN13') {
+          const n = String(parsed.start + i).padStart(13, '0').slice(-13);
+          value = n;
+        } else {
+          value = parsed.prefix + String(parsed.start + i).padStart(parsed.width, '0');
+        }
+        out.push(value);
+      }
+      return out;
+    }
+
+    function renderSheet() {
+      try {
+        const values = buildValues();
+        const columns = Math.max(1, Math.min(8, Number(els.columns.value) || 4));
+        const rows = Math.ceil(values.length / columns);
+        const barWidth = Math.max(1, Number(els.barWidth.value) || 2);
+        const barHeight = Math.max(20, Number(els.barHeight.value) || 44);
+        const fontSize = Math.max(8, Number(els.fontSize.value) || 13);
+        const cellPadding = Math.max(0, Number(els.cellPadding.value) || 1.6);
+        const format = els.format.value;
+
+        els.sheet.innerHTML = '';
+        els.sheet.style.gridTemplateColumns = `repeat(${columns}, 1fr)`;
+        els.sheet.style.gridAutoRows = `calc(297mm / ${rows})`;
+
+        values.forEach((value) => {
+          const cell = document.createElement('div');
+          cell.className = 'barcode-cell';
+          cell.style.padding = `${cellPadding}mm`;
+
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.classList.add('barcode-svg');
+
+          JsBarcode(svg, value, {
+            format,
+            displayValue: false,
+            margin: 0,
+            width: barWidth,
+            height: barHeight,
+            background: '#ffffff',
+            lineColor: '#000000',
+            valid() { }
+          });
+
+          const label = document.createElement('div');
+          label.className = 'barcode-label';
+          label.style.fontSize = `${fontSize}px`;
+          label.textContent = value;
+
+          cell.append(svg, label);
+          els.sheet.appendChild(cell);
+        });
+
+        els.sheetMeta.textContent = `${values.length} barcodes • ${columns} columns • ${rows} rows • ${format}`;
+        setStatus('Sheet generated successfully. You can now save the A4 layout as a PNG image.');
+      } catch (error) {
+        setStatus(error.message || 'Could not generate the sheet.', true);
+      }
+    }
+
+    async function saveSheetAsImage() {
+      try {
+        setStatus('Rendering A4 sheet to PNG...');
+        const sheet = els.sheet;
+        const rect = sheet.getBoundingClientRect();
+        const serializer = new XMLSerializer();
+        const cloned = sheet.cloneNode(true);
+        cloned.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+        const html = `<!DOCTYPE html><html xmlns="http://www.w3.org/1999/xhtml"><head><style>
+          body{margin:0;background:#fff;font-family:Roboto,Arial,sans-serif;}
+          #sheet{width:${rect.width}px;min-height:${rect.height}px;display:grid;grid-template-columns:${getComputedStyle(sheet).gridTemplateColumns};grid-auto-rows:${getComputedStyle(sheet).gridAutoRows};background:#fff;color:#111;}
+          .barcode-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(0,0,0,.08);padding:${els.cellPadding.value}mm;overflow:hidden;}
+          .barcode-svg{width:100%;height:auto;display:block;}
+          .barcode-label{font-size:${els.fontSize.value}px;line-height:1.1;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+          svg{display:block;max-width:100%;height:auto;}
+        </style></head><body>${serializer.serializeToString(cloned)}</body></html>`;
+        const data = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${rect.width}" height="${rect.height}"><foreignObject width="100%" height="100%">${html}</foreignObject></svg>`);
+        const img = new Image();
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = data;
+        });
+        const scale = 2;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(rect.width * scale);
+        canvas.height = Math.round(rect.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.scale(scale, scale);
+        ctx.drawImage(img, 0, 0);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png', 1));
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'barcode-sheet-a4.png';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        setStatus('PNG image saved.');
+      } catch (error) {
+        setStatus('PNG export failed in this browser. Use Print to PDF or try Chromium.', true);
+      }
+    }
+
+    els.generateBtn.addEventListener('click', renderSheet);
+    els.downloadBtn.addEventListener('click', saveSheetAsImage);
+    els.printBtn.addEventListener('click', () => window.print());
+    ['baseText', 'count', 'digits', 'columns', 'format', 'barWidth', 'barHeight', 'fontSize', 'cellPadding'].forEach((key) => {
+      els[key].addEventListener('change', renderSheet);
+    });
+    renderSheet();
+  </script>
+</body>
+
+</html>
