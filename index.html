@@ -498,7 +498,7 @@
           const label = document.createElement('div');
           label.className = 'barcode-label';
           label.style.fontSize = `${fontSize}px`;
-          label.textContent = value;
+          label.textContent = "\u20B9" + value;
 
           cell.append(svg, label);
           els.sheet.appendChild(cell);
