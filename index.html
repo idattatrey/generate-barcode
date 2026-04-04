@@ -336,7 +336,7 @@
 
       <div class="field">
         <label for="baseText">Initial text</label>
-        <input id="baseText" value="100 KNK-BS-000001" placeholder="Example: ITEM0001" />
+        <input id="baseText" value="100 KNK-BS-001" placeholder="Example: ITEM001" />
       </div>
 
       <div class="grid-2">
@@ -454,7 +454,7 @@
           const n = String(parsed.start + i).padStart(13, '0').slice(-13);
           value = n;
         } else {
-          value = parsed.prefix + String(parsed.start + i).padStart(parsed.width, '0');
+          value = parsed.prefix + String(parsed.start).padStart(parsed.width, '0');
         }
         out.push(value);
       }
